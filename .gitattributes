@@ -1,0 +1,6 @@
+* text=auto eol=lf
+third_party/** -text
+tests/fixtures/** binary
+*.png binary
+*.jpg binary
+*.ps1 text eol=crlf

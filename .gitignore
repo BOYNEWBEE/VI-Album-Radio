@@ -1,0 +1,61 @@
+# Local build products
+/build*/
+/out/
+/dist/
+/release*/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/CTestTestfile.cmake
+/CPack*Config.cmake
+/_CPack_Packages/
+/Testing/
+/build.ninja
+/.ninja_*
+*.asi
+*.dll
+*.exe
+*.obj
+*.o
+*.lib
+*.a
+*.pdb
+*.zip
+*.sha256
+
+# Runtime data and personal paths
+Albums/
+library.txt
+logs/
+backups/
+*.log
+*.dmp
+*.mp3
+*.flac
+*.wav
+*.ogg
+*.jpg
+*.jpeg
+*.png
+!tests/fixtures/albums/
+!tests/fixtures/albums/**/
+!tests/fixtures/albums/01_夜航/01 - 沿海公路.mp3
+!tests/fixtures/albums/01_夜航/02 - 灯塔.flac
+!tests/fixtures/albums/01_夜航/cover.jpg
+!tests/fixtures/albums/02_晴天/01 - 午后.wav
+!tests/fixtures/albums/02_晴天/cover.png
+!tests/fixtures/edge/good.png
+!tests/fixtures/edge/no-tags.mp3
+!docs/images/**
+
+# Workstation settings
+.vs/
+.vscode/
+.idea/
+.env
+.env.*
+CMakeUserPresets.json
+Thumbs.db
+Desktop.ini
+*.user
