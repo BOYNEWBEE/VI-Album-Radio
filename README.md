@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [构建与测试](docs/BUILD.md) · [更新记录](CHANGELOG.md)
 
-把本地专辑加到 GTA VI 车载电台的 **RADIO 横栏**。每张专辑占一格，显示自己的封面。用原来的切台按键，就能在游戏电台和本地专辑之间来回切换。
+把本地专辑加到 GTA VI 的 **RADIO 横栏**。每张专辑占一格，显示自己的封面。车内或步行戴耳机时，用原来的切台按键在游戏电台和本地专辑之间切换。
 
 ```text
 原版电台 …  ⇄  原版末台  ⇄  夜航  ⇄  晴天  ⇄  …
@@ -16,9 +16,13 @@
 ## 安装
 
 1. 退出游戏。先按 [VISE 说明](https://github.com/letilav0/VISE#readme) 为运行器安装 VISE。确认 `vise_core.dll` 和 `vodka.exe` 位于同一目录。
-2. 从本仓库 **Releases** 下载 `VI-Album-Radio-v0.1.2-windows-x64.zip`。GitHub 的 **Source code** 压缩包仅供编译。
+2. 从本仓库 **Releases** 下载 `VI-Album-Radio-v0.1.3-windows-x64.zip`。GitHub 的 **Source code** 压缩包仅供编译。
 3. 解压到运行器目录，合并 `plugins` 文件夹。保留已有插件和个人配置。确认 `plugins\VI-Album-Radio.asi` 存在，避免多套一层 `plugins` 或放到 `mods`。
-4. 按下方示例放入音乐，再启动游戏。上车后打开 **RADIO**，从最后一个原版台继续向右切换。
+4. 按下方示例放入音乐，再启动游戏。上车或给角色戴上耳机，打开 **RADIO**，从最后一个原版台继续向右切换。
+
+## 调整本地音乐音量
+
+默认输出为原始振幅的 **35%**。在 `plugins/VI-Album-Radio/volume.txt` 的第一行写入 0 到 100 的整数，例如 `25`。文件不存在时可以自行新建。保存后约一秒生效。0 静音，100 恢复 v0.1.2 的原始输出。只调整自定义专辑，耳机与车辆共用，暂不跟随游戏媒体音量滑块。
 
 ## 添加专辑
 

@@ -70,6 +70,23 @@ bool PlaybackState::select_album(int index)
     return true;
 }
 
+void PlaybackState::update_radio(bool player_ready, bool in_vehicle, bool vehicle_radio_on,
+                                 int album, bool paused)
+{
+    set_game_available(player_ready);
+    if (!player_ready)
+        return;
+    // Vehicles retain the last station hash even while the radio is off.
+    // On foot, the player's station hash changes with headphone tuning and
+    // returns to zero when the portable radio is switched off.
+    if ((in_vehicle && !vehicle_radio_on) || album < 0 || album >= album_count()) {
+        select_stock();
+        return;
+    }
+    select_album(album);
+    set_paused(paused);
+}
+
 void PlaybackState::select_stock()
 {
     if (!has_current() && !paused_)

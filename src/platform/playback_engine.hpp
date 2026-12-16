@@ -4,6 +4,7 @@
 
 #include "audio_decoder.hpp"
 #include "audio_sink.hpp"
+#include "../core/volume.hpp"
 
 #include <atomic>
 #include <condition_variable>
@@ -32,6 +33,8 @@ public:
     void pause();
     void resume();
     void stop();
+    void set_volume(int percent) { volume_.store(std::clamp(percent, 0, 100), std::memory_order_relaxed); }
+    int volume() const { return volume_.load(std::memory_order_relaxed); }
 
     uint64_t active_generation() const { return active_gen_.load(std::memory_order_acquire); }
     uint64_t finished_generation() const { return finished_gen_.load(std::memory_order_acquire); }
@@ -63,6 +66,7 @@ private:
     std::atomic<uint64_t> finished_gen_{0};
     std::atomic<uint64_t> failed_gen_{0};
     std::atomic<bool> paused_desired_{false};
+    std::atomic<int> volume_{kDefaultVolume};
     std::atomic<double> position_{0.0};
     std::atomic<double> duration_{0.0};
     std::atomic<uint32_t> sample_rate_{0};

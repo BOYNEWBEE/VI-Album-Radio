@@ -140,6 +140,7 @@ void PlaybackEngine::worker()
     double local_start = 0.0;
     uint32_t opened_rate = 0;
     bool paused_now = false;
+    int previous_volume = volume();
     enum class Mode { idle, playing, finished_hold, failed_hold } mode = Mode::idle;
     std::vector<int16_t> buffer(1024 * 2);
 
@@ -155,6 +156,7 @@ void PlaybackEngine::worker()
 
         if (wanted != local_gen) {
             local_gen = wanted;
+            previous_volume = volume();
             paused_now = false;
             finished_gen_.store(0, std::memory_order_release);
             failed_gen_.store(0, std::memory_order_release);
@@ -248,6 +250,9 @@ void PlaybackEngine::worker()
                 if (duration > 0.0)
                     duration_.store(duration, std::memory_order_relaxed);
             }
+            const int target_volume = volume();
+            apply_volume(buffer.data(), static_cast<size_t>(got), previous_volume, target_volume);
+            previous_volume = target_volume;
             if (!sink_->write(buffer.data(), static_cast<uint32_t>(got))) {
                 device_ok_.store(false, std::memory_order_release);
                 fail(local_gen, "audio device write failed");

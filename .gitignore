@@ -27,6 +27,7 @@
 # Runtime data and personal paths
 Albums/
 library.txt
+volume.txt
 logs/
 backups/
 *.log

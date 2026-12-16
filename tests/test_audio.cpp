@@ -133,6 +133,31 @@ private:
 
 } // namespace
 
+TEST(local_volume_parsing_and_stereo_levels)
+{
+    CHECK_EQ(parse_volume(" 35\r").value_or(-1), 35);
+    CHECK_EQ(parse_volume("\xEF\xBB\xBF" "0").value_or(-1), 0);
+    CHECK_EQ(parse_volume("100").value_or(-1), 100);
+    for (const auto* bad : {"", "-1", "101", "20%", "30.5", "35abc", "999999999999"})
+        CHECK(!parse_volume(bad));
+    int16_t samples[] = {10000, -10000, 32767, -32768};
+    apply_volume(samples, 2, 100, 100);
+    CHECK_EQ(samples[2], 32767);
+    CHECK_EQ(samples[3], -32768);
+    apply_volume(samples, 2, kDefaultVolume, kDefaultVolume);
+    CHECK_EQ(samples[0], 3500);
+    CHECK_EQ(samples[1], -3500);
+    CHECK_EQ(samples[2], 11468);
+    CHECK_EQ(samples[3], -11469);
+    apply_volume(samples, 2, 35, 0);
+    CHECK(samples[0] > 0 && samples[0] == -samples[1]);
+    CHECK_EQ(samples[2], 0);
+    CHECK_EQ(samples[3], 0);
+    apply_volume(samples, 2, 0, 0);
+    CHECK_EQ(samples[0], 0);
+    CHECK_EQ(samples[1], 0);
+}
+
 TEST(decoder_reads_mp3_flac_wav)
 {
     for (const auto& [rel, format] : std::vector<std::pair<std::string, std::string>>{

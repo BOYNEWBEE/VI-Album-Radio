@@ -83,8 +83,8 @@ std::atomic<uint32_t> g_title_labels[kMaxAlbums];
 std::atomic<uint32_t> g_artist_labels[kMaxAlbums];
 std::atomic<uint32_t> g_station_hashes[kMaxAlbums];
 std::atomic<int> g_hook_album_count{0};
-std::atomic<uint64_t> g_player_vehicle_lo{0};
-std::atomic<uint64_t> g_player_vehicle_hi{0};
+std::atomic<uint64_t> g_radio_owner_lo{0};
+std::atomic<uint64_t> g_radio_owner_hi{0};
 std::atomic<uint32_t> g_hook_station_hash{0};
 
 int hook_album_index(uint32_t station_hash)
@@ -108,9 +108,9 @@ uint32_t song_detour_impl(const uint64_t* entity, SongTextFn original, bool arti
     const uint64_t hi = entity[1];
     if ((lo | hi) == 0)
         return 0;
-    // Only the vehicle the player is currently driving gets our song lines.
-    if (lo != g_player_vehicle_lo.load(std::memory_order_relaxed) ||
-        hi != g_player_vehicle_hi.load(std::memory_order_relaxed))
+    // Only the active vehicle or the player using the portable radio.
+    if (lo != g_radio_owner_lo.load(std::memory_order_relaxed) ||
+        hi != g_radio_owner_hi.load(std::memory_order_relaxed))
         return 0;
     const uint32_t station = g_hook_station_hash.load(std::memory_order_acquire);
     if (station == 0)
@@ -529,8 +529,8 @@ public:
         g_song_original = nullptr;
         g_artist_original = nullptr;
         g_hook_station_hash.store(0, std::memory_order_release);
-        g_player_vehicle_lo.store(0, std::memory_order_relaxed);
-        g_player_vehicle_hi.store(0, std::memory_order_relaxed);
+        g_radio_owner_lo.store(0, std::memory_order_relaxed);
+        g_radio_owner_hi.store(0, std::memory_order_relaxed);
     }
 
     // Returns true when both hooks are live. Fills retryable/gave-up flags.
@@ -780,7 +780,7 @@ public:
     struct Snapshot {
         bool valid = false;
         bool in_vehicle = false;
-        vise::NativeHandle vehicle{};
+        vise::NativeHandle radio_owner{};
         uint32_t station_hash = 0;
         bool radio_on = false;
         bool paused = false;
@@ -801,13 +801,8 @@ public:
         uint32_t station_hash = 0;
         if (!native_u32(kNAudioPlayerStationHash, station_hash))
             return snap;
-        if (!ped.valid()) {
-            snap.valid = true;
-            snap.station_hash = station_hash;
-            snap.in_vehicle = false;
-            snap.paused = game_paused;
+        if (!ped.valid())
             return snap;
-        }
         vise::NativeHandle veh{};
         {
             vise::NativeCall call;
@@ -829,7 +824,7 @@ public:
         }
         snap.valid = true;
         snap.in_vehicle = veh.valid();
-        snap.vehicle = veh;
+        snap.radio_owner = veh.valid() ? veh : ped;
         snap.station_hash = station_hash;
         snap.radio_on = radio_on;
         snap.paused = game_paused;
@@ -861,57 +856,34 @@ public:
 
     void update_selection(const Snapshot& snap)
     {
-        if (!injector || !injected) {
-            playback.set_game_available(false);
+        const bool ready = injector && injected && snap.valid;
+        int album = ready && snap.station_hash != 0
+                        ? injector->find_album_by_station_hash(snap.station_hash) : -1;
+        if (album < 0 || album >= static_cast<int>(albums.size()) ||
+            album_failed_for_session[album])
+            album = -1;
+        const int previous = playback.current_album();
+        playback.update_radio(ready, snap.in_vehicle, snap.radio_on, album, snap.paused);
+        if (previous == playback.current_album())
             return;
-        }
-        if (!snap.valid) {
-            playback.set_game_available(false);
-            return;
-        }
-        if (snap.in_vehicle) {
-            if (!snap.radio_on) {
-                if (playback.has_current()) {
-                    playback.select_stock();
-                    consecutive_failures = 0;
-                    log_both(LogLevel::info, "car radio is off; local album audio stopped");
-                }
-            } else {
-                const int album = injector->find_album_by_station_hash(snap.station_hash);
-                if (album >= 0 && album < static_cast<int>(albums.size()) &&
-                    !album_failed_for_session[album]) {
-                    if (!playback.has_current() || playback.current_album() != album) {
-                        playback.select_album(album);
-                        consecutive_failures = 0;
-                        log_both(LogLevel::info, "tuned album '" + albums[static_cast<size_t>(album)].album.display_name + "'");
-                    }
-                    playback.set_paused(snap.paused);
-                    playback.set_game_available(true);
-                } else {
-                    if (playback.has_current()) {
-                        playback.select_stock();
-                        consecutive_failures = 0;
-                        log_both(LogLevel::info, "tuned a stock station or radio off; local album audio stopped");
-                    }
-                }
-            }
+        consecutive_failures = 0;
+        if (playback.has_current()) {
+            const auto& name = albums[static_cast<size_t>(playback.current_album())].album.display_name;
+            log_both(LogLevel::info, std::string(snap.in_vehicle ? "vehicle" : "headphones") +
+                                      ": tuned album '" + name + "'");
         } else {
-            // Out of the vehicle: pause local music but remember the album so
-            // getting back into a car still on that album resumes it.
-            if (playback.has_current())
-                playback.set_paused(snap.paused);
-            playback.set_game_available(false);
+            log_both(LogLevel::info, "stock station or radio off; local album audio stopped");
         }
     }
 
     void update_hook_context(const Snapshot& snap)
     {
-        if (snap.valid && snap.in_vehicle) {
-            g_player_vehicle_lo.store(snap.vehicle.lo, std::memory_order_relaxed);
-            g_player_vehicle_hi.store(snap.vehicle.hi, std::memory_order_relaxed);
+        if (snap.valid) {
+            g_radio_owner_lo.store(snap.radio_owner.lo, std::memory_order_relaxed);
+            g_radio_owner_hi.store(snap.radio_owner.hi, std::memory_order_relaxed);
         } else {
-            g_player_vehicle_lo.store(0, std::memory_order_relaxed);
-            g_player_vehicle_hi.store(0, std::memory_order_relaxed);
+            g_radio_owner_lo.store(0, std::memory_order_relaxed);
+            g_radio_owner_hi.store(0, std::memory_order_relaxed);
         }
     }
 
@@ -973,7 +945,8 @@ public:
         // Consume completion / failure flags for the generation we loaded.
         const uint64_t finished = engine->finished_generation();
         if (finished != 0) {
-            if (engine_loaded && finished == engine_loaded_gen) {
+            if (engine_loaded && finished == engine_loaded_gen &&
+                engine_loaded_rev == playback.media_revision()) {
                 (void)engine->take_finished_generation();
                 engine_loaded = false;
                 consecutive_failures = 0;
@@ -989,7 +962,8 @@ public:
         }
         const uint64_t failed = engine->failed_generation();
         if (failed != 0) {
-            if (engine_loaded && failed == engine_loaded_gen) {
+            if (engine_loaded && failed == engine_loaded_gen &&
+                engine_loaded_rev == playback.media_revision()) {
                 (void)engine->take_failed_generation();
                 const std::string error = engine->last_error();
                 engine_loaded = false;
@@ -1091,12 +1065,34 @@ public:
         update_labels();
     }
 
+    // Read only on startup and the background thread. A partial editor save
+    // must never raise the volume or unmute the player.
+    void refresh_volume(bool initial)
+    {
+        std::ifstream input(g_home_dir / L"volume.txt", std::ios::binary);
+        char line[64]{};
+        if (input.getline(line, sizeof(line))) {
+            if (const auto value = parse_volume(line); value && *value != engine->volume()) {
+                engine->set_volume(*value);
+                log_file(LogLevel::info, "local volume: " + std::to_string(*value) + "%");
+                return;
+            }
+        }
+        if (initial)
+            log_file(LogLevel::info, "local volume: " + std::to_string(engine->volume()) + "%");
+    }
+
     void watchdog_loop()
     {
+        unsigned polls = 0;
         while (!stop_watchdog.load(std::memory_order_relaxed)) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             if (!engine)
                 continue;
+            if (++polls == 10) {
+                polls = 0;
+                refresh_volume(false);
+            }
             const uint64_t last = last_tick_ms.load(std::memory_order_relaxed);
             if (last != 0 && now_ms() - last > 400) {
                 // Script ticks stopped (pause menu, loading, game focus change):
@@ -1199,6 +1195,7 @@ public:
         log_file(LogLevel::info, "music library: " + to_utf8(g_albums_dir));
 
         engine = std::make_unique<PlaybackEngine>(std::make_unique<WaveOutSink>());
+        refresh_volume(true);
         std::string engine_error;
         if (!engine->start(engine_error)) {
             log_both(LogLevel::warn, "audio engine did not start: " + engine_error);
@@ -1224,8 +1221,8 @@ public:
         if (scan_thread.joinable())
             scan_thread.join();
         clear_now_playing_labels();
-        g_player_vehicle_lo.store(0, std::memory_order_relaxed);
-        g_player_vehicle_hi.store(0, std::memory_order_relaxed);
+        g_radio_owner_lo.store(0, std::memory_order_relaxed);
+        g_radio_owner_hi.store(0, std::memory_order_relaxed);
         // Stop local audio before touching the wheel.
         if (engine) {
             engine->shutdown();

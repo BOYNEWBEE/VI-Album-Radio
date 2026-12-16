@@ -41,6 +41,9 @@ public:
     // Tuning changes. select_album resumes that album's saved track/position.
     bool select_album(int index);
     void select_stock(); // back to a stock station / radio off: save and clear
+    // album is -1 for a stock station, no station, or an unavailable album.
+    void update_radio(bool player_ready, bool in_vehicle, bool vehicle_radio_on,
+                      int album, bool paused);
 
     bool has_current() const { return current_album_ >= 0; }
     int current_album() const { return current_album_; }

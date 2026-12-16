@@ -2,14 +2,14 @@
 
 [简体中文](README.md) · [Build and test](docs/BUILD.md) · [Changelog](CHANGELOG.md)
 
-Add local albums to the in-car RADIO bar in GTA VI. Each album gets a separate tile with its own artwork. Use the usual station controls to move between the original stations and your music.
+Add local albums to the RADIO bar in GTA VI. Each album gets a separate tile with its own artwork. Use the usual station controls in vehicles or on foot with headphones.
 
 **Tested setup** · Windows x64, game build 1.0.2.1, VODKA and [VISE 0.6.2](https://github.com/letilav0/VISE/releases/tag/v0.6.2). Intended for offline single-player use. Other builds are unverified.
 
 ## Installation
 
 1. Close the game. Follow the [VISE instructions](https://github.com/letilav0/VISE#readme) to install VISE beside the runner.
-2. Download `VI-Album-Radio-v0.1.2-windows-x64.zip` from **Releases**. The GitHub source archives require compilation.
+2. Download `VI-Album-Radio-v0.1.3-windows-x64.zip` from **Releases**. The GitHub source archives require compilation.
 3. Extract the archive beside `vodka.exe`, merging the `plugins` folder. Keep existing plugins and personal configuration. The ASI belongs directly in `plugins`.
 4. Supply your own music and images as shown below. Launch the game, get in a car and scroll past the last stock station on the RADIO bar.
 
@@ -27,6 +27,10 @@ plugins/
             ├── cover.png
             └── Afternoon.mp3
 ```
+
+## Local music volume
+
+The default is 35% of the original signal amplitude. Create or edit `plugins/VI-Album-Radio/volume.txt` and enter a whole number from 0 (mute) to 100 (the original v0.1.2 level). Changes take effect in about one second. This setting applies to local albums in vehicles and headphones, independently of the game media slider.
 
 ## Music library
 

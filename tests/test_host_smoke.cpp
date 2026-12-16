@@ -123,6 +123,7 @@ int main(int argc, char** argv)
                                        std::filesystem::copy_options::overwrite_existing, ec);
     }
     _wputenv_s(L"VI_ALBUM_RADIO_HOME", home.c_str());
+    std::ofstream(home / L"volume.txt") << "26\n";
 
     FakeHost fake;
     vise_host_api_v1 host{};
@@ -151,6 +152,7 @@ int main(int argc, char** argv)
     std::printf("plugin: %s %.*s\n", plugin_name.c_str(), static_cast<int>(info.version.len),
                 info.version.data ? info.version.data : "");
 
+    std::ofstream(home / L"volume.txt") << "17\n";
     // Give the background scan time, then run a few ticks. Without a game the
     // plugin must stay idle (no crash, no wheel write).
     for (int i = 0; i < 100; ++i) {
@@ -184,8 +186,10 @@ int main(int argc, char** argv)
                              log.find("cannot start game integration") != std::string::npos ||
                              log.find("radio manager") != std::string::npos;
     const bool saw_stop = log.find("VI Album Radio stopped") != std::string::npos;
+    const bool volume_ok = log.find("local volume: 26%") != std::string::npos &&
+                           log.find("local volume: 17%") != std::string::npos;
     std::printf("log checks: scan=%d albums=%d no_game=%d stopped=%d\n", saw_scan, saw_albums, saw_no_game, saw_stop);
-    if (!(saw_scan && saw_albums && saw_no_game && saw_stop)) {
+    if (!(saw_scan && saw_albums && saw_no_game && saw_stop && volume_ok)) {
         std::printf("---- radio.log ----\n%s\n-------------------\n", log.c_str());
         std::printf("FAIL: host smoke test expectations not met\n");
         return 1;

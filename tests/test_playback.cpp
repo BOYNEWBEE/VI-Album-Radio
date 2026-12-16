@@ -62,6 +62,44 @@ TEST(playback_select_pause_and_stop)
     CHECK_NEAR(state.position(), 0.6, 1e-9);
 }
 
+TEST(headphones_follow_player_station_without_vehicle_power)
+{
+    PlaybackState state;
+    state.set_library(make_library());
+    // Vehicle retains its last station while off. On foot there is no vehicle switch.
+    state.update_radio(true, true, false, 0, false);
+    CHECK(!state.output_enabled());
+    state.update_radio(true, false, false, -1, false);
+    CHECK(!state.has_current());
+    state.update_radio(true, false, false, 0, false);
+    CHECK(state.output_enabled());
+    state.set_position(0.55);
+    state.update_radio(true, false, false, -1, false);
+    CHECK(!state.output_enabled());
+    state.update_radio(true, false, false, 0, false);
+    CHECK_NEAR(state.position(), 0.55, 1e-6);
+    state.update_radio(true, false, false, 1, false);
+    CHECK_EQ(state.current_album(), 1);
+    CHECK(state.output_enabled());
+    state.update_radio(true, false, false, 1, true);
+    CHECK(!state.output_enabled());
+    state.update_radio(false, false, false, 1, false);
+    CHECK(!state.output_enabled());
+    state.update_radio(true, false, false, 1, false);
+    CHECK(state.output_enabled());
+    const auto rev = state.media_revision();
+    state.update_radio(true, true, true, 1, false);
+    CHECK_EQ(state.media_revision(), rev);
+    CHECK(state.output_enabled());
+    state.update_radio(true, true, false, 1, false);
+    CHECK(!state.has_current());
+    state.update_radio(true, true, true, 0, false);
+    CHECK(state.output_enabled());
+    CHECK_NEAR(state.position(), 0.55, 1e-6);
+    state.update_radio(true, false, false, -1, false);
+    CHECK(!state.output_enabled());
+}
+
 TEST(playback_album_loops_and_resumes)
 {
     PlaybackState state;
