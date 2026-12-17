@@ -20,13 +20,23 @@ plugins/
     ├── library.example.txt
     ├── volume.txt
     └── Albums/
-        ├── 01_Night/
+        ├── 01_空气蛹 INSIDE/
         │   ├── cover.jpg
-        │   ├── 01 - Coast.ogg
-        │   └── 02 - Beacon.flac
-        └── 02_Daylight/
-            ├── cover.png
-            └── Afternoon.mp3
+        │   ├── 知更鸟 - 使一颗心免于哀伤.ogg
+        │   ├── 知更鸟 - 在银河中孤独摇摆.ogg
+        │   ├── 知更鸟 - 希望有羽毛和翅膀.ogg
+        │   └── 知更鸟 - 若我不曾见过太阳.ogg
+        ├── 02_天琴座+/
+        │   ├── cover.jpg
+        │   ├── 嘉音 - 丽都假日.ogg
+        │   ├── 嘉音 - 乐园游梦记.ogg
+        │   ├── 嘉音 - 十万次心跳.ogg
+        │   ├── 嘉音 - 原色.ogg
+        │   ├── 嘉音 - 原色 (1st Take Ver.).ogg
+        │   └── 嘉音 - 闪亮.ogg
+        └── 03_唯有追赶风的方向/
+            ├── cover.jpg
+            └── 知更鸟 - 唯有追赶风的方向.ogg
 ```
 
 ## Local music volume
