@@ -28,6 +28,7 @@ try {
         'plugins/VI-Album-Radio.asi'
         'plugins/VI-Album-Radio/README.txt'
         'plugins/VI-Album-Radio/library.example.txt'
+        'plugins/VI-Album-Radio/volume.txt'
         'plugins/VI-Album-Radio/LICENSE'
         'plugins/VI-Album-Radio/THIRD_PARTY.md'
         'plugins/VI-Album-Radio/licenses/dr_libs.txt'
@@ -42,6 +43,13 @@ try {
             throw 'Unexpected or missing package file. Inspect before publishing.'
         }
         if (!$archive.GetEntry('plugins/VI-Album-Radio/Albums/')) { throw 'Missing default Albums folder' }
+        $volume = $archive.GetEntry('plugins/VI-Album-Radio/volume.txt')
+        $reader = [IO.StreamReader]::new($volume.Open())
+        try {
+            if ($reader.ReadToEnd() -notmatch '\A35(?:\r?\n)?\z') {
+                throw 'The packaged volume.txt must contain only the default level 35'
+            }
+        } finally { $reader.Dispose() }
     } finally { $archive.Dispose() }
     Write-Output "Verified Windows package: $zipPath"
     Write-Output "SHA256: $expected"

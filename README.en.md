@@ -18,6 +18,7 @@ plugins/
 ├── VI-Album-Radio.asi
 └── VI-Album-Radio/
     ├── library.example.txt
+    ├── volume.txt
     └── Albums/
         ├── 01_Night/
         │   ├── cover.jpg
@@ -30,7 +31,7 @@ plugins/
 
 ## Local music volume
 
-The default is 35% of the original signal amplitude. Create or edit `plugins/VI-Album-Radio/volume.txt` and enter a whole number from 0 (mute) to 100 (the original v0.1.2 level). Changes take effect in about one second. This setting applies to local albums in vehicles and headphones, independently of the game media slider.
+Open the included `plugins/VI-Album-Radio/volume.txt` and change **35** to a whole number from 0 (mute) to 100 (the original v0.1.2 level). Changes take effect in about one second. This setting applies to local albums in vehicles and headphones, independently of the game media slider. Skip overwriting this file on upgrades to keep your setting.
 
 ## Music library
 

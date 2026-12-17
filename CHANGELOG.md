@@ -3,7 +3,7 @@
 ## v0.1.3
 
 - Follow the player's tuned station when listening on foot with headphones. Keep the radio power check for vehicles.
-- Reduce local playback to 35% amplitude by default. Edit volume.txt during play to adjust from 0 to 100.
+- Include volume.txt with the default local playback level set to 35. Edit it during play to adjust from 0 to 100.
 - Ignore delayed playback completion and error events when switching between albums.
 
 ## v0.1.2

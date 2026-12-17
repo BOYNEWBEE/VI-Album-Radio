@@ -28,6 +28,7 @@
 Albums/
 library.txt
 volume.txt
+!/packaging/volume.txt
 logs/
 backups/
 *.log

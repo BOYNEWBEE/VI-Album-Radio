@@ -84,7 +84,7 @@ if(VIRADIO_BUILD_PLUGIN)
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${data_dir}/Albums")
     install(FILES "$<TARGET_FILE:VI-Album-Radio>" DESTINATION plugins)
     install(DIRECTORY DESTINATION "${data_dir}/Albums")
-    install(FILES packaging/README.txt packaging/library.example.txt
+    install(FILES packaging/README.txt packaging/library.example.txt packaging/volume.txt
                   LICENSE THIRD_PARTY.md DESTINATION "${data_dir}")
     foreach(dep IN ITEMS dr_libs stb vise)
         install(FILES "third_party/${dep}/LICENSE" DESTINATION "${data_dir}/licenses"

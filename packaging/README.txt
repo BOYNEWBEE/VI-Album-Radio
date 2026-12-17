@@ -6,7 +6,7 @@ VI Album Radio | Windows x64
 3. 在本文件旁的 Albums 目录下，每张专辑建一个子文件夹，放入歌曲和封面。示例为 Albums\01_夜航\cover.jpg 和 Albums\01_夜航\01.mp3。
 4. 如需使用已有音乐库，复制 library.example.txt 为 library.txt，第一行改为音乐库根目录的绝对路径，保存为 UTF-8，不加引号。该目录取代 Albums。
 5. 重启游戏，上车或给角色戴上耳机，使用原来的切台操作。曲库更改在下次启动时生效。
-6. 本地音乐默认音量为 35。在本目录创建或修改 volume.txt，第一行填 0 至 100 的整数。保存约一秒后生效。0 静音，100 恢复原始音量。
+6. 打开本目录自带的 volume.txt，把默认值 35 改成 0 至 100 的整数。保存约一秒后生效。0 静音，100 恢复原始音量。升级时如需保留原音量，请跳过覆盖此文件。
 
 支持 MP3、FLAC、WAV 和 Ogg Vorbis。优先读取 cover.jpg、cover.png、cover.jpeg，其次尝试同文件夹的其他 JPG 或 PNG。
 排查问题时查看本目录的 logs\radio.log。停用时关闭游戏并移走 VI-Album-Radio.asi。保留自己的音乐和 library.txt。
@@ -17,7 +17,7 @@ English
 3. Create one folder per album under Albums beside this file. Put tracks and a cover in each folder, for example Albums\01_Night\cover.jpg and Albums\01_Night\01.mp3.
 4. Optional: copy library.example.txt to library.txt. Put the absolute path to your music root on the first line, in UTF-8 without quotes. It replaces Albums.
 5. Restart the game and use the normal radio controls in a vehicle or on foot with headphones. Restart after changing the library.
-6. To adjust local music, create or edit volume.txt here. Enter an integer from 0 (mute) to 100 (original level). Default 35. Changes apply in about one second.
+6. Open the included volume.txt and change 35 to an integer from 0 (mute) to 100 (original level). Changes apply in about one second. Skip overwriting this file on upgrades to keep your setting.
 
 Supported audio formats are MP3, FLAC, WAV and Ogg Vorbis. Prefer cover.jpg, cover.png or cover.jpeg. Other JPEG and PNG filenames also work.
 For diagnostics see logs\radio.log in this folder. To disable, close the game and move VI-Album-Radio.asi out of plugins. Keep your music and library.txt.
