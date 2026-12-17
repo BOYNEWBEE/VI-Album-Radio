@@ -15,23 +15,54 @@
 
 ## 安装
 
-1. 退出游戏。先按 [VISE 说明](https://github.com/letilav0/VISE#readme) 为运行器安装 VISE。确认 `vise_core.dll` 和 `vodka.exe` 位于同一目录。
-2. 从本仓库 **Releases** 下载 `VI-Album-Radio-v0.1.3-windows-x64.zip`。GitHub 的 **Source code** 压缩包仅供编译。
-3. 解压到运行器目录，合并 `plugins` 文件夹。保留已有插件和个人配置。确认 `plugins\VI-Album-Radio.asi` 存在，避免多套一层 `plugins` 或放到 `mods`。
-4. 按下方示例放入音乐，再启动游戏。上车或给角色戴上耳机，打开 **RADIO**，从最后一个原版台继续向右切换。
+电台插件需要 VISE 加载。如果你已经在这份 VODKA 上用 VISE 成功加载过插件，只需下载下表的电台包，关闭游戏和启动器，直接看[第 3 步](#3-安装电台插件)。
 
-## 调整本地音乐音量
+### 1. 下载文件并找到 VODKA 根目录
 
-打开安装包自带的 `plugins/VI-Album-Radio/volume.txt`，把默认值 **35** 改为 0 到 100 的整数，例如 `25`。保存后约一秒生效。0 静音，100 恢复 v0.1.2 的原始输出。只调整自定义专辑，耳机与车辆共用，暂不跟随游戏媒体音量滑块。升级时如需保留个人音量，请跳过覆盖此文件。
+| 发布页 | Windows x64 直接下载 |
+| --- | --- |
+| [VISE 0.6.2](https://github.com/letilav0/VISE/releases/tag/v0.6.2) | [VISE-Runner-Bundle-0.6.2-windows-x64.zip](https://github.com/letilav0/VISE/releases/download/v0.6.2/VISE-Runner-Bundle-0.6.2-windows-x64.zip) |
+| [VI Album Radio 0.1.3](https://github.com/BOYNEWBEE/VI-Album-Radio/releases/tag/v0.1.3) | [VI-Album-Radio-v0.1.3-windows-x64.zip](https://github.com/BOYNEWBEE/VI-Album-Radio/releases/download/v0.1.3/VI-Album-Radio-v0.1.3-windows-x64.zip) |
 
-## 添加专辑
+从发布页下载时，展开 **Assets**，按上表选择 ZIP。普通玩家无需下载 Developer SDK、Source code 或 Linux 包。`.sha256` 用于校验文件。电台包不含游戏、VODKA、VISE、歌曲和封面。
 
-在资源管理器里，每张专辑建一个文件夹。下面用知更鸟的《空气蛹 INSIDE》《唯有追赶风的方向》和嘉音的《天琴座+》举例。文件名可以自行命名，歌曲和封面需自行提供。
+1. 保存进度，退出游戏并关闭 VODKA。
+2. 在文件资源管理器中找到平时启动的 `vodka.exe`。**包含这个文件的文件夹就是 VODKA 根目录。** 如果从桌面启动，右键快捷方式，选择“打开文件所在的位置”。
+3. 在 Windows 11 中，勾选“查看 → 显示 → 文件扩展名”，方便辨认 `.cmd`、`.asi` 和 `.txt`。已有其他加载器或同名 DLL 时，先备份相关文件。
+
+### 2. 安装 VISE 前置
+
+**VISE 压缩包可以解压到任意临时文件夹。安装器里的 Target folder 要选 VODKA 根目录。** 即使启动器里能看到 VISE 管理页，也请确认 VISE 已经安装。
+
+1. 右键 VISE 的 ZIP，选择“全部解压”。可以直接用“下载”目录下的新文件夹，保留压缩包里的目录结构。
+2. 打开解压后的文件夹，双击 `Install-VISE.cmd`。如果只看到一个同名文件夹，再打开一层。请勿直接在压缩包里运行脚本。
+3. 在主菜单输入 `1`，按回车选择 **Install / Update VISE**。
+4. 看到 **Target folder** 时，核对自动识别的路径，输入对应序号并回车。也可以输入 `B` 浏览，或粘贴包含 `vodka.exe` 的文件夹路径。选到能直接看见 `vodka.exe` 的这一层即可，别再进入 `plugins`。
+5. 出现 **Trainer** 选项时，只装电台的玩家可选 **4 — None**。这会跳过修改器菜单，仍会安装 VISE 及其随包组件。
+6. 看到 **VISE INSTALLED SUCCESSFULLY!** 后核对目标路径，按回车返回主菜单，输入 `0` 退出。打开 VODKA 根目录，确认 `xinput1_4.dll`、`vise_core.dll`、`vise.ini`、`profiles` 和 `plugins` 都与 `vodka.exe` 同级。
+
+### 3. 安装电台插件
+
+完整解压电台 ZIP，找到里面的 `plugins` 文件夹。根据你当前打开的位置，选一种复制方式即可。
+
+| 你打开的目标位置 | 从解压目录复制什么 |
+| --- | --- |
+| VODKA 根目录，能看到 `vodka.exe` | 复制整个 `plugins` 文件夹，和已有文件夹合并。 |
+| VODKA 下的 `plugins` 文件夹 | 打开解压包里的 `plugins`，只复制里面的 `VI-Album-Radio.asi` 和 `VI-Album-Radio` 文件夹。 |
+
+确认 `plugins/VI-Album-Radio.asi` 和 `plugins/VI-Album-Radio/` 并排放在一起。请勿放到 `mods` 或 `plugins/plugins`。升级时替换旧的 `.asi`，保留自己的 `Albums` 和 `library.txt`。想保留原音量时，跳过覆盖 `volume.txt`。
+
+### 4. 添加专辑和封面
+
+打开 `plugins/VI-Album-Radio/Albums`。**初次安装时这里是空的。** 每张专辑新建一个文件夹，把歌曲和封面直接放在一起。下图用知更鸟的《空气蛹 INSIDE》《唯有追赶风的方向》和嘉音的《天琴座+》举例，只展示相关文件。
 
 ```text
-运行器目录/
+VODKA/
 ├─ vodka.exe
+├─ xinput1_4.dll
 ├─ vise_core.dll
+├─ vise.ini
+├─ profiles/
 └─ plugins/
    ├─ VI-Album-Radio.asi
    └─ VI-Album-Radio/
@@ -65,18 +96,32 @@
 | 标签 | 读取歌曲标题和歌手。没有标题时使用去掉扩展名的文件名。 |
 | 容量 | 启动时扫描排序后的前 16 个专辑文件夹，每张最多 512 首。没有可解码曲目的目录会跳过。 |
 
-**已有音乐库**可以直接使用。把 `library.example.txt` 复制为同目录的 `library.txt`，在第一行填写音乐库根目录的绝对路径，例如 `D:\Music`，以 UTF-8 保存，不加引号。该目录下应当直接包含各个专辑文件夹。配置生效后只扫描这个目录。移走 `library.txt` 即可恢复默认的 `Albums`。
+#### 使用外部音乐库（可选）
 
-**增删专辑、更换封面或修改路径后请重启游戏。** 发行包不含歌曲、封面、游戏文件和 VISE 运行时。
+如果已经把专辑放进 `Albums`，可以跳过这一节。
+
+1. 在 `plugins/VI-Album-Radio` 中复制 `library.example.txt`，把副本改名为 `library.txt`。
+2. 第一行填写音乐库根目录的绝对路径，例如 `D:\Music`，不加引号，以 UTF-8 保存。打开这个目录时，应能直接看到各个专辑文件夹。
+3. 重启游戏。配置生效后只扫描外部目录。要恢复默认的 `Albums`，移走 `library.txt` 并重启游戏。
+
+### 5. 进游戏试听和调音量
+
+1. 照常通过 VODKA 启动游戏。上车或步行时给角色戴上耳机，打开 **RADIO** 横栏。
+2. 从最后一个原版电台继续向右切换，选中一张专辑试听。再切回原版电台或关台，确认本地音乐停止。暂不支持原生播放进度条。
+3. 用记事本打开 `plugins/VI-Album-Radio/volume.txt`，把默认的 **35** 改成 0 到 100 的整数，例如 `25`，不加百分号。按 `Ctrl+S` 保存，约一秒后生效。0 静音，100 为原始输出。这个设置只影响自定义专辑，车内和耳机共用，独立于游戏的媒体音量滑块。
+
+**改音量可以边听边调。增删歌曲或专辑、更换封面、修改音乐库路径后，需要重启游戏。**
 
 ## 排查问题
 
-| 现象 | 先检查 |
+日志在运行后生成。每次排查时，请看最近一次启动的记录。
+
+| 现象 | 检查方法 |
 | --- | --- |
-| 看不到新增电台 | 在运行器目录的 `vise.log` 中搜索 `VI-Album-Radio.asi`，核对插件是否加载。 |
-| 扫描到 0 张专辑 | 查看 `plugins/VI-Album-Radio/logs/radio.log` 最新一次启动后的 `music library` 和 `scanner` 记录。确认音乐直接放在根目录下的专辑子文件夹里。 |
-| 扫描成功但没有新增位置 | 搜索 `wheel injection`，核对游戏版本。测试时暂时停用其他修改同一电台栏的插件。 |
-| 有封面却没有声音 | 检查音频输出设备和曲目格式。`.ogg` 需要采用 Vorbis 编码。游戏的原生进度条尚未接入。 |
+| 看不到新增电台 | 确认启动的是刚才安装的那份 VODKA。在 `vodka.exe` 旁的 `vise.log` 中搜索 `loaded plugin 'VI-Album-Radio.asi'`。若没有这行，先核对第 2、3 步的文件位置。 |
+| 插件已加载，但扫描到 0 张专辑 | 打开 `plugins/VI-Album-Radio/logs/radio.log`，搜索 `music library` 和 `scan finished`。核对实际扫描路径、`library.txt` 和文件夹层级，确认专辑文件夹里至少有一首可播放的歌曲。 |
+| 扫描到了专辑，横栏里却没有 | 在 `radio.log` 搜索 `wheel injection`，核对游戏版本。暂时停用其他修改同一电台栏的插件后重试。 |
+| 有封面却没有声音 | 检查 `volume.txt` 是否为 0、系统输出设备和歌曲编码。`.ogg` 需采用 Vorbis 编码。查看 `radio.log` 中的 `audio: loading` 和音频错误记录。 |
 
 反馈问题时，请附上游戏、VISE 和插件版本、复现步骤及相关日志片段。先隐去用户名、绝对路径和私人曲目名。
 
